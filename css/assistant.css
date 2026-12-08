@@ -68,6 +68,21 @@
 .assistant-send svg { width: 21px; height: 21px; }
 .assistant-open { overflow: hidden; }
 .assistant-panel :focus-visible { outline-offset: 1px; }
+.assistant-panel { --assistant-font-size: 17px; }
+.assistant-panel, .assistant-panel button, .assistant-panel input { font-size: var(--assistant-font-size); }
+.assistant-heading p, .assistant-solution-category, .assistant-meta, .message-author { font-size: max(15px, calc(var(--assistant-font-size) - 2px)); }
+.assistant-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.assistant-tools button, .assistant-reply, .assistant-message-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font-size: max(16px, var(--assistant-font-size)); font-weight: 700; }
+.assistant-tools button[data-simplify] { background: var(--brand); color: #fff; }
+.assistant-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.assistant-reply { min-width: 74px; border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); color: var(--brand-strong); }
+.assistant-progress { margin: 10px 0 0; color: var(--brand-strong); font-size: max(15px, calc(var(--assistant-font-size) - 1px)); font-weight: 800; }
+.assistant-message-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+.assistant-message-tools button svg { width: 19px; height: 19px; }
+.message-bubble, .chat-welcome > p, .assistant-solution li { font-size: max(16px, var(--assistant-font-size)); }
+.assistant-solution ol { font-size: max(16px, var(--assistant-font-size)); }
+.assistant-icon-button { min-width: 44px; min-height: 44px; }
+.header-button-label { font-size: 14px; }
 @keyframes typing-pulse { to { opacity: .28; transform: translateY(-2px); } }
 @media (prefers-color-scheme: dark) {
 .assistant-fab, .assistant-full-solution, .assistant-send, .assistant-mark { color: #E3E8F8; }

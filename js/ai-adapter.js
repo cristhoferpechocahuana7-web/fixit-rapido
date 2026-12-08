@@ -3,7 +3,7 @@ const config = window.FIXIT_AI_CONFIG || {};
 export const aiEnabled = config.enabled === true;
 const endpoint = config.endpoint || '/api/chat';
 
-export async function askAI(message) {
+export async function askAI({ message, context = null, history = [] }) {
   if (!aiEnabled) return null;
   if (!navigator.onLine) throw new Error('Sin conexión; se usará el asistente local.');
   const controller = new AbortController();
@@ -11,7 +11,7 @@ export async function askAI(message) {
   try {
     const response = await fetch(endpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }), signal: controller.signal
+      body: JSON.stringify({ message, context, history }), signal: controller.signal
     });
     if (!response.ok) throw new Error(`El endpoint respondió ${response.status}.`);
     const result = await response.json();

@@ -2,13 +2,13 @@
 
 PWA académica para la carrera APSTI del IESTPH. **FixIT** ofrece 20 guías breves de soporte de TI en cinco categorías, búsqueda en vivo, favoritos locales, un diagnóstico guiado y una página explicativa de arquitectura. Está construida con HTML5, CSS3 y JavaScript vanilla usando ES modules, sin frameworks ni compilación.
 
-Incluye **Asistente Fix**, un chat offline basado en reglas locales, sinónimos y keywords del catálogo. Recomienda hasta tres guías, ofrece preguntas de aclaración y conserva la conversación en el dispositivo.
+Incluye **Asistente Fix**, un chat offline basado en reglas locales, sinónimos y keywords del catálogo. Recomienda hasta tres guías, ofrece preguntas de aclaración y conserva la conversación en el dispositivo. El chat usa frases sencillas, pasos cortos, letra ajustable, respuestas rápidas y lectura en voz alta.
 
 ## Ejecutar localmente
 
-La paleta de FixIT usa azul niebla `#E3E8F8`, gris `#C0C5CD`, azul `#3E588F` y azul noche `#203562`, con variantes accesibles para tema oscuro.
+La paleta de FixIT usa azul niebla `#E3E8F8`, gris `#C0C5CD`, azul `#3E588F` y azul noche `#203562`. Los fondos permanecen claros incluso si el celular está en modo oscuro.
 
-El navegador debe servir los módulos desde un servidor HTTP; no abras `index.html` directamente como `file://`.
+El navegador debe servir los módulos desde un servidor HTTP; no abras `index.html` directamente como `file://`. En ese modo el navegador bloquea los módulos y el Service Worker; la página ahora explica cómo abrir el enlace correcto.
 
 1. Entra a la carpeta del proyecto.
 2. Ejecuta `python -m http.server 8000` (o `npx serve .`).
@@ -37,6 +37,10 @@ Netlify y Vercel también pueden publicar directamente esta carpeta como sitio e
 5. Conserva de forma segura las claves de firma y sigue las instrucciones de PWABuilder para probar o publicar el APK/AAB.
 
 En iPhone y iPad se instala desde Safari con **Compartir > Añadir a pantalla de inicio**.
+
+## Instalar FixIT en el celular
+
+Abre [FixIT](https://cristhoferpechocahuana7-web.github.io/fixit-rapido/) con conexión. En Android, usa Chrome y toca **Instalar FixIT**; si el navegador no muestra el aviso, abre el menú y elige **Instalar app**. En iPhone, abre la página con Safari, toca **Compartir** y selecciona **Añadir a pantalla de inicio**. Después de la primera carga, el shell queda disponible sin conexión.
 
 ## Arquitectura
 
@@ -96,6 +100,10 @@ Si usas otra función, apunta `endpoint` a su ruta. El adaptador envía únicame
 - [x] Favorito guardado desde el chat, visible en Favoritos y luego quitado.
 - [x] Panel abierto a 320 px: pantalla completa y sin desborde horizontal.
 - [x] Modo sin conexión: después de precargar el shell y detener el servidor local, Inicio cargó y el asistente contestó.
+- [x] Guías en lenguaje cotidiano con una sección “Si no funciona” en las 20 soluciones.
+- [x] Probados los escenarios de internet, PC lenta, impresora, contraseña de correo, aviso rojo, persona confundida y posible virus.
+- [x] Controles del asistente: letra A+/A−, lectura en voz alta, respuestas grandes y botón “Empezar de nuevo”.
+- [x] Botón de instalación disponible en la app publicada, con instrucciones para Safari en iPhone.
 - [ ] Completar en móvil Android la instalación desde el navegador y abrir la app instalada.
 - [ ] En iPhone/iPad, añadir desde Safari a la pantalla de inicio y verificar el acceso.
 
