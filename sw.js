@@ -1,5 +1,5 @@
 // Precarga del shell y cache-first para recursos estáticos del mismo origen.
-const CACHE='fixit-shell-v11';
+const CACHE='fixit-shell-v12';
 const SHELL=['./','./index.html','./manifest.webmanifest','./css/styles.css?v=fixit-palette-2','./css/assistant.css?v=5','./js/app.js','./js/data.js','./js/router.js','./js/search.js','./js/favorites.js','./js/diagnostic.js','./js/install.js','./js/bot.js','./js/ai-adapter.js','./js/assistant.js','./icons/icon.svg','./icons/logo.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
