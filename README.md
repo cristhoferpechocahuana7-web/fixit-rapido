@@ -18,6 +18,8 @@ El Service Worker está habilitado en localhost. En despliegues públicos, usa H
 
 ## Desplegar en GitHub Pages
 
+Versión publicada: https://cristhoferpechocahuana7-web.github.io/fixit-rapido/. El sitio usa HTTPS y se redespliega en cada push a main.
+
 1. Crea un repositorio y copia el contenido completo de esta carpeta a su raíz.
 2. En GitHub, ve a **Settings > Pages**.
 3. En **Build and deployment**, elige **GitHub Actions** como fuente.
