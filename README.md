@@ -1,8 +1,8 @@
 # FixIT
 
-PWA académica para la carrera APSTI del IESTPH. **FixIT** ofrece 20 guías breves de soporte de TI en cinco categorías, búsqueda en vivo, favoritos locales, un diagnóstico guiado y una página explicativa de arquitectura. Está construida con HTML5, CSS3 y JavaScript vanilla usando ES modules, sin frameworks ni compilación.
+PWA académica para la carrera APSTI del IESTPH. **FixIT** reúne 54 guías breves en nueve categorías para redes, computadoras, impresoras, cuentas, pantallas, accesorios, móviles, aplicaciones y otros equipos conectados. Incluye búsqueda en vivo, favoritos locales, diagnóstico guiado y una página de arquitectura. Está construida con HTML5, CSS3 y JavaScript vanilla usando ES modules, sin frameworks ni compilación.
 
-Incluye **Asistente Fix**, un chat offline basado en reglas locales, sinónimos y keywords del catálogo. Recomienda hasta tres guías, ofrece preguntas de aclaración y conserva la conversación en el dispositivo. El chat usa frases sencillas, pasos cortos, letra ajustable, respuestas rápidas y lectura en voz alta.
+Incluye **Asistente Fix**, un chat offline basado en reglas locales, sinónimos y palabras clave del catálogo. Recomienda hasta tres guías, ofrece preguntas de aclaración y conserva la conversación en el dispositivo. El catálogo es una selección mantenida de procedimientos seguros y referencias oficiales; no descarga ni indexa todos los foros de Internet. El chat usa frases sencillas, pasos cortos, letra ajustable, respuestas rápidas y lectura en voz alta.
 
 El robot **Fix** es la mascota de soporte: sus ilustraciones se usan en la bienvenida, mientras escribe y en respuestas de saludo, guía, éxito, duda y advertencia. Las poses optimizadas están en `icons/fix-*.jpg` y el Service Worker las precarga para mostrarlas también sin conexión.
 
@@ -73,9 +73,11 @@ También puedes descargar el paquete Android firmado desde [FixIT-Android.apk](h
 4. Cierra y vuelve a abrir el panel: el historial se recupera desde `localStorage`. El botón de limpiar borra esa conversación.
 5. Para probar el modo offline, carga una vez la app con conexión; después desconecta la red. El bot local y los recursos precargados no requieren endpoint.
 
+La búsqueda y las guías locales cubren fallas comunes de computadoras, celulares, pantallas, periféricos, impresoras, redes y aplicaciones. Si no aparece una coincidencia, el bot pide más contexto en vez de asegurar un diagnóstico. Las referencias de fabricantes enlazan a instrucciones que pueden cambiar. No se recomienda abrir equipos ni manipular baterías, enchufes o circuitos.
+
 ## Activar el modo IA opcional
 
-El modo IA se mantiene apagado por defecto. Despliega primero la función `serverless-example/netlify/functions/chat.mjs` como función Netlify y configura en el panel del sitio las variables `FIXIT_AI_API_KEY` (secreta, requerida), `FIXIT_AI_API_URL` (opcional) y `FIXIT_AI_MODEL` (opcional). No escribas la clave en el cliente.
+El modo IA se mantiene apagado por defecto y requiere Internet y un servicio de servidor configurado. No es un buscador web ni una descarga de bases de datos: el modelo recibe la pregunta y las guías relacionadas del catálogo, y puede responder de forma más flexible. Despliega primero la función `serverless-example/netlify/functions/chat.mjs` como función Netlify y configura en el panel del sitio las variables `FIXIT_AI_API_KEY` (secreta, requerida), `FIXIT_AI_API_URL` (opcional) y `FIXIT_AI_MODEL` (opcional). No escribas la clave en el cliente.
 
 Antes de `js/app.js` en `index.html`, configura el endpoint y habilita el adaptador:
 
@@ -92,7 +94,7 @@ Si usas otra función, apunta `endpoint` a su ruta. El adaptador envía únicame
 
 ## Lista de verificación
 
-- [x] Catálogo inspeccionado: cuatro soluciones en cada una de las cinco categorías (20 en total).
+- [x] Catálogo ampliado: 54 guías organizadas en nueve categorías para TI y equipos electrónicos de uso común.
 - [x] Sintaxis de los módulos JavaScript validada y todos los archivos requeridos presentes.
 - [x] Manifest parseado y configuración de instalación e iconos (incluido maskable) comprobada.
 - [x] Inicio y vista de primera pregunta del diagnóstico cargados en Chrome desde servidor local.
@@ -106,7 +108,7 @@ Si usas otra función, apunta `endpoint` a su ruta. El adaptador envía únicame
 - [x] Favorito guardado desde el chat, visible en Favoritos y luego quitado.
 - [x] Panel abierto a 320 px: pantalla completa y sin desborde horizontal.
 - [x] Modo sin conexión: después de precargar el shell y detener el servidor local, Inicio cargó y el asistente contestó.
-- [x] Guías en lenguaje cotidiano con una sección “Si no funciona” en las 20 soluciones.
+- [x] Guías en lenguaje cotidiano con una sección “Si no funciona” en las 20 soluciones iniciales.
 - [x] Probados los escenarios de internet, PC lenta, impresora, contraseña de correo, aviso rojo, persona confundida y posible virus.
 - [x] Controles del asistente: letra A+/A−, lectura en voz alta, respuestas grandes y botón “Empezar de nuevo”.
 - [x] Botón de instalación disponible en la app publicada, con instrucciones para Safari en iPhone.

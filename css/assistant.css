@@ -94,6 +94,9 @@
 .assistant-mascot { display: block; flex: 0 0 52px; width: 52px; height: 58px; object-fit: contain; border-radius: 12px; }
 .typing-mascot { flex: 0 0 42px; width: 42px; height: 46px; object-fit: contain; mix-blend-mode: multiply; }
 .from-assistant .message-bubble { flex: 1; width: auto; min-width: 0; border-bottom-left-radius: 4px; }
+.assistant-tools button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: #fff; }
+.assistant-sources, .source-links { display: grid; gap: 6px; margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text); font-size: .82rem; overflow-wrap: anywhere; }
+.assistant-sources a, .source-links a { min-height: 40px; display: flex; align-items: center; color: var(--brand-strong); text-decoration: underline; text-underline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
 .assistant-fab, .assistant-full-solution, .assistant-send, .assistant-mark { color: #E3E8F8; }
 }

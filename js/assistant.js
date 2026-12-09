@@ -19,6 +19,10 @@ const svg = {
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${svg[name]}</svg>`;
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
+const sourceMarkup = sources => {
+  const links = (sources || []).filter(source => typeof source?.url === 'string' && source.url.startsWith('https://'));
+  return links.length ? `<div class="assistant-sources"><strong>Fuentes de referencia</strong>${links.map(source => `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.nombre || 'Guía del fabricante')}</a>`).join('')}</div>` : '';
+};
 const quickPrompts = ['Sin internet', 'PC lenta', 'Impresora no imprime', 'Olvidé mi contraseña'];
 const replyOptions = ['Sí', 'No', 'No entiendo', 'Ya lo hice'];
 
@@ -27,7 +31,7 @@ export function setupAssistant() {
     <button class="assistant-fab" type="button" aria-label="Abrir Asistente Fix" aria-expanded="false">${icon('chat')}<span>Asistente Fix</span></button>
     <section class="assistant-panel" role="dialog" aria-modal="true" aria-labelledby="assistant-title" aria-hidden="true" hidden>
       <header class="assistant-header"><div class="assistant-heading"><img class="assistant-mark" src="./icons/fix-hello.jpg" alt=""><div><h2 id="assistant-title">Asistente Fix</h2><p>Vamos paso a paso</p></div></div><div class="assistant-header-actions"><button type="button" class="assistant-icon-button" data-close-chat aria-label="Cerrar asistente">${icon('close')}</button></div></header>
-      <nav class="assistant-tools" aria-label="Opciones de lectura"><button type="button" data-font="down" aria-label="Disminuir letra">A−</button><button type="button" data-font="up" aria-label="Aumentar letra">A+</button><button type="button" data-simplify>No entiendo</button><button type="button" data-clear-chat>Empezar de nuevo</button></nav>
+      <nav class="assistant-tools" aria-label="Opciones de lectura"><button type="button" data-font="down" aria-label="Disminuir letra">A−</button><button type="button" data-font="up" aria-label="Aumentar letra">A+</button><button type="button" data-technical aria-pressed="false">Más detalle técnico</button><button type="button" data-simplify>No entiendo</button><button type="button" data-clear-chat>Empezar de nuevo</button></nav>
       <div class="assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <form class="assistant-form"><label class="sr-only" for="assistant-input">Escribe tu problema técnico</label><input id="assistant-input" name="message" maxlength="500" autocomplete="off" placeholder="Cuéntame qué ocurre…" required><button type="submit" class="assistant-send" aria-label="Enviar mensaje">${icon('send')}</button></form>
     </section>`);
@@ -55,6 +59,7 @@ export function setupAssistant() {
     : null;
   let activeSafety = lastSavedAssistant?.flowType === 'safety';
   let fontSize = 17;
+  let technicalMode = false;
 
   function routeContext() {
     const route = getRoute();
@@ -94,7 +99,8 @@ export function setupAssistant() {
     if (!solution) return '';
     const favorite = getFavorites().includes(id);
     const commands = solution.comandos.map(command => `<div class="assistant-command"><code>${escapeHTML(command)}</code><button type="button" class="assistant-copy" data-copy="${escapeHTML(command)}" aria-label="Copiar comando ${escapeHTML(command)}">${icon('copy')}<span>Copiar</span></button></div>`).join('');
-    return `<article class="assistant-solution"><p class="assistant-solution-category">${escapeHTML(categorias.find(category => category.id === solution.categoria)?.nombre || 'Soporte TI')}</p><h3>${escapeHTML(solution.titulo)}</h3><p class="assistant-meta">${escapeHTML(solution.dificultad)} · ${escapeHTML(solution.tiempo)}</p><ol>${solution.pasos.slice(0, 3).map(step => `<li>${escapeHTML(step)}</li>`).join('')}</ol><p class="assistant-meta"><strong>Si no funciona:</strong> ${escapeHTML(solution.siNoFunciona || 'Pide ayuda a una persona de soporte.')}</p>${commands}<div class="assistant-solution-actions"><a class="assistant-full-solution" data-assistant-solution href="#/solucion/${encodeURIComponent(id)}">Ver guía completa</a><button class="assistant-save" type="button" data-assistant-favorite="${escapeHTML(id)}" aria-pressed="${favorite}">${icon('star')}<span>${favorite ? 'Guardado' : 'Guardar en favoritos'}</span></button></div></article>`;
+    const steps = technicalMode ? solution.pasos : solution.pasos.slice(0, 3);
+    return `<article class="assistant-solution"><p class="assistant-solution-category">${escapeHTML(categorias.find(category => category.id === solution.categoria)?.nombre || 'Soporte TI')}</p><h3>${escapeHTML(solution.titulo)}</h3><p class="assistant-meta">${escapeHTML(solution.dificultad)} · ${escapeHTML(solution.tiempo)}</p><ol>${steps.map(step => `<li>${escapeHTML(step)}</li>`).join('')}</ol><p class="assistant-meta"><strong>Si no funciona:</strong> ${escapeHTML(solution.siNoFunciona || 'Pide ayuda a una persona de soporte.')}</p>${commands}${sourceMarkup(solution.fuentes)}<div class="assistant-solution-actions"><a class="assistant-full-solution" data-assistant-solution href="#/solucion/${encodeURIComponent(id)}">Ver guía completa</a><button class="assistant-save" type="button" data-assistant-favorite="${escapeHTML(id)}" aria-pressed="${favorite}">${icon('star')}<span>${favorite ? 'Guardado' : 'Guardar en favoritos'}</span></button></div></article>`;
   }
 
   function messageMarkup(message, isLastAssistant) {
@@ -102,8 +108,8 @@ export function setupAssistant() {
     const solutions = message.role === 'assistant' ? (message.solutionIds || []).map(solutionMarkup).join('') : '';
     const progress = message.progress ? `<p class="assistant-progress" aria-label="Paso ${message.progress.step} de ${message.progress.total}">Paso ${message.progress.step} de ${message.progress.total}</p>` : '';
     const categoriesMarkup = message.categories?.length ? `<div class="chat-chips">${message.categories.map(id => { const category = categorias.find(item => item.id === id); return category ? `<button type="button" class="chat-chip" data-category-id="${category.id}">${escapeHTML(category.nombre)}</button>` : ''; }).join('')}</div>` : '';
-    const choices = message.quickReplies?.length ? message.quickReplies : replyOptions;
-    const replies = isLastAssistant ? `<div class="assistant-replies">${choices.map(reply => `<button type="button" class="assistant-reply" data-reply="${escapeHTML(reply)}">${escapeHTML(reply)}</button>`).join('')}</div><div class="assistant-message-tools"><button type="button" data-speak="${escapeHTML(message.text)}">${icon('speak')}<span>Leer respuesta</span></button></div>` : '';
+    const choices = Array.isArray(message.quickReplies) ? message.quickReplies : (message.progress ? replyOptions : []);
+    const replies = isLastAssistant ? `${choices.length ? `<div class="assistant-replies">${choices.map(reply => `<button type="button" class="assistant-reply" data-reply="${escapeHTML(reply)}">${escapeHTML(reply)}</button>`).join('')}</div>` : ''}<div class="assistant-message-tools"><button type="button" data-speak="${escapeHTML(message.text)}">${icon('speak')}<span>Leer respuesta</span></button></div>` : '';
     const bubble = `<div class="message-bubble">${paragraphs}${progress}${solutions}${categoriesMarkup}${replies}</div>`;
     const assistantMessage = `<img class="assistant-mascot" src="./icons/${mascotExpression(message)}" alt="" loading="lazy">${bubble}`;
     return `<div class="chat-message ${message.role === 'user' ? 'from-user' : 'from-assistant'}"><span class="message-author">${message.role === 'user' ? 'Tú' : 'Asistente Fix'}</span>${message.role === 'user' ? bubble : `<div class="assistant-message-row">${assistantMessage}</div>`}</div>`;
@@ -204,10 +210,14 @@ export function setupAssistant() {
       localReply.progress = { step: activeGuide.stepIndex + 1, total: activeGuide.total };
     }
     let replyText = localReply.text;
-    const context = routeContext();
-    const system = normalizeText(cleanText).match(/\b(windows|android|iphone|ios)\b/)?.[0] || '';
+    let context = routeContext();
+    const system = normalizeText(cleanText).match(/\b(windows|android|iphone|ios|ipad|mac|macos|linux|chromeos)\b/)?.[0] || '';
     if (context && system) context.system = system;
-    if (!followed && aiEnabled && !['greeting','thanks','out-of-scope','emergency','safety','clarify','simplify'].includes(localReply.type)) {
+    const matchedSolutions = (localReply.solutions || localReply.solutionIds || []).map(solution => typeof solution === 'string' ? soluciones.find(item => item.id === solution) : solution).filter(Boolean).slice(0, 3);
+    const relatedGuides = matchedSolutions.map(solution => ({ title: solution.titulo, symptoms: solution.sintomas, steps: solution.pasos, sources: solution.fuentes || [] }));
+    if (context) context.relatedGuides = relatedGuides;
+    else if (relatedGuides.length) context = { title: relatedGuides[0].title, symptoms: relatedGuides[0].symptoms, steps: relatedGuides[0].steps, system, relatedGuides };
+    if (!followed && aiEnabled && !['greeting','thanks','out-of-scope','emergency','safety','simplify'].includes(localReply.type)) {
       try {
         const aiReply = await askAI({ message: cleanText, context, history: previousHistory });
         if (aiReply) replyText = aiReply;
@@ -228,6 +238,8 @@ export function setupAssistant() {
     if (event.target.closest('[data-simplify]')) { send('No entiendo'); return; }
     const font = event.target.closest('[data-font]');
     if (font) { fontSize = Math.max(16, Math.min(24, fontSize + (font.dataset.font === 'up' ? 2 : -2))); panel.style.setProperty('--assistant-font-size', `${fontSize}px`); return; }
+    const technical = event.target.closest('[data-technical]');
+    if (technical) { technicalMode = !technicalMode; technical.setAttribute('aria-pressed', String(technicalMode)); technical.textContent = technicalMode ? 'Menos detalle técnico' : 'Más detalle técnico'; renderMessages(); return; }
     const speak = event.target.closest('[data-speak]');
     if (speak) {
       if (!('speechSynthesis' in window)) { speak.querySelector('span').textContent = 'Lectura no disponible'; return; }
