@@ -44,6 +44,10 @@ En iPhone y iPad se instala desde Safari con **Compartir > Añadir a pantalla de
 
 Abre [FixIT](https://cristhoferpechocahuana7-web.github.io/fixit-rapido/) con conexión. En Android, usa Chrome y toca **Instalar FixIT**; si el navegador no muestra el aviso, abre el menú y elige **Instalar app**. En iPhone, abre la página con Safari, toca **Compartir** y selecciona **Añadir a pantalla de inicio**. Después de la primera carga, el shell queda disponible sin conexión.
 
+## Descargar APK Android
+
+También puedes descargar el paquete Android firmado desde [FixIT-Android.apk](https://cristhoferpechocahuana7-web.github.io/fixit-rapido/downloads/FixIT-Android.apk). Instálalo desde el teléfono Android después de descargarlo. El paquete abre la versión web publicada de FixIT y conserva el modo sin conexión de la PWA; en iPhone se instala desde Safari, no mediante APK.
+
 ## Arquitectura
 
 - `js/app.js`: arranque, renderizado y eventos.
