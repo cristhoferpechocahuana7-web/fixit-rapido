@@ -114,6 +114,9 @@ Si usas otra función, apunta `endpoint` a su ruta. El adaptador envía la consu
 - [x] Revisada la estrategia cache-first, rutas del shell y el fallback de navegación del Service Worker.
 - [x] Revisadas reglas CSS mobile-first, safe area, tema claro/oscuro y objetivos táctiles de 44 px o más.
 - [x] Asistente Fix funciona con reglas locales y el adaptador IA queda desactivado por defecto.
+- [x] El chat inicia preguntando qué tipo de equipo presenta la falla y ofrece categorías como respuestas rápidas.
+- [x] Nueva vista para probar conexión a Internet desde Wi-Fi, ver la respuesta del endpoint y copiar comandos de diagnóstico de Windows.
+- [x] Chat y página de prueba revisados a 320 px: el contenido no excede el ancho de pantalla.
 - [x] Probadas 20 consultas representativas del bot local (conectividad, equipos, impresoras, cuentas, comandos, saludo, agradecimiento y fuera de alcance).
 - [x] Abierto el chat en navegador local y comprobada una respuesta con tres guías, comandos copiables y accesos a detalle/favoritos.
 - [x] UI: respuesta con tres guías, acceso al detalle, controles de favorito y botones de copiar.
