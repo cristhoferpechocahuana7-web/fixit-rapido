@@ -9,7 +9,8 @@ const outsideTopics = ['receta','cocinar','clima','pronostico','politica','futbo
 
 export function normalizeText(value) {
   return String(value ?? '').toLocaleLowerCase('es').normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/\bwi fi\b/g, 'wifi');
 }
 
 // Distancia pequeña de edición: ayuda con errores de una letra sin equiparar palabras distintas.
@@ -69,8 +70,21 @@ function scoreSolution(solution, query) {
 
 export function findSolutions(question, { categoryId = null, limit = 3 } = {}) {
   const query = normalizeText(question);
-  const matches = soluciones.map(solution => ({ solution, score: scoreSolution(solution, query) }))
-    .filter(item => !categoryId || item.solution.categoria === categoryId)
+  const catalog = soluciones.filter(solution => !categoryId || solution.categoria === categoryId);
+  const queryWords = new Set(query.split(' ').filter(word => word.length > 1 && !stopWords.has(word)));
+  const exactPhrases = catalog.flatMap(solution => (solution.keywords || []).map(keyword => ({
+    solution,
+    phraseLength: normalizeText(keyword).split(' ').filter(word => word.length > 1 && !stopWords.has(word)).length,
+    words: normalizeText(keyword).split(' ').filter(word => word.length > 1 && !stopWords.has(word))
+  }))).filter(item => item.phraseLength >= 2 && item.words.every(word => queryWords.has(word)));
+  if (exactPhrases.length) {
+    const bestPhraseLength = Math.max(...exactPhrases.map(item => item.phraseLength));
+    const exactIds = new Set(exactPhrases.filter(item => item.phraseLength === bestPhraseLength).map(item => item.solution.id));
+    return [...exactIds].map(id => ({ solution: catalog.find(item => item.id === id), score: 100 + bestPhraseLength }))
+      .slice(0, limit);
+  }
+
+  const matches = catalog.map(solution => ({ solution, score: scoreSolution(solution, query) }))
     .sort((a, b) => b.score - a.score);
   const bestScore = matches[0]?.score || 0;
   return matches.filter(item => item.score >= Math.max(3.5, bestScore * 0.52)).slice(0, limit);
@@ -86,7 +100,7 @@ function categoryPrompt(categoryId) {
     dispositivos: { text: '¿Qué accesorio o pantalla falla?', quickReplies: ['Pantalla negra','Teclado no funciona','No hay sonido','USB no aparece'] },
     movil: { text: '¿Qué ocurre con el celular o tableta?', quickReplies: ['No enciende','No carga','Está lento','Se congela'] },
     aplicaciones: { text: '¿Qué falla en el programa o archivo?', quickReplies: ['La aplicación no abre','La página no carga','Windows no actualiza','No puedo abrir el archivo'] },
-    'otros-equipos': { text: '¿Qué ocurre con el otro equipo?', quickReplies: ['El televisor no enciende','El televisor no tiene internet','Otro aparato'] }
+    'otros-equipos': { text: '¿Qué equipo necesitas revisar y qué le ocurre?', quickReplies: ['Televisor','Consola','Proyector','Cámara','Reloj inteligente','Otro aparato'] }
   };
   const prompt = prompts[categoryId];
   return prompt
@@ -127,8 +141,10 @@ export function getBotResponse(question, options = {}) {
   if (options.categoryId && /^(quiero ayuda en|ayuda en|categoria)\b/.test(query)) {
     return categoryPrompt(options.categoryId);
   }
+  if (options.startCategory && options.categoryId) return categoryPrompt(options.categoryId);
 
-  if (/mensaje raro|mensaje rojo|aviso rojo|error raro|pantalla azul|codigo de error/.test(query)) {
+  if (/mensaje raro|mensaje rojo|aviso rojo|error raro|pantalla azul|codigo de error/.test(query)
+    && !/windows|pc|computadora|computador|laptop|celular|telefono|iphone|android|impresora|televisor/.test(query)) {
     return simpleQuestion('¿Qué aparato muestra el aviso?', ['Computadora','Celular o tableta','Televisor u otro equipo']);
   }
 

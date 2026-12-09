@@ -23,7 +23,16 @@ const sourceMarkup = sources => {
   const links = (sources || []).filter(source => typeof source?.url === 'string' && source.url.startsWith('https://'));
   return links.length ? `<div class="assistant-sources"><strong>Fuentes de referencia</strong>${links.map(source => `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.nombre || 'Guía del fabricante')}</a>`).join('')}</div>` : '';
 };
-const quickPrompts = ['Sin internet', 'PC lenta', 'Impresora no imprime', 'Olvidé mi contraseña'];
+const startChoices = [
+  { label: 'Computadora', category: 'pc' },
+  { label: 'Celular o tableta', category: 'movil' },
+  { label: 'Red Wi-Fi', category: 'red' },
+  { label: 'Impresora', category: 'impresora' },
+  { label: 'Pantalla o accesorios', category: 'dispositivos' },
+  { label: 'Televisor u otro aparato', category: 'otros-equipos' },
+  { label: 'Aplicación', category: 'aplicaciones' },
+  { label: 'Cuenta', category: 'cuentas' }
+];
 const replyOptions = ['Sí', 'No', 'No entiendo', 'Ya lo hice'];
 
 export function setupAssistant() {
@@ -75,7 +84,7 @@ export function setupAssistant() {
   }
 
   function welcomeMarkup() {
-    return `<div class="chat-welcome"><div class="chat-welcome-intro"><img src="./icons/fix-hello.jpg" alt="Fix, tu compañero de soporte" class="welcome-mascot"><p>Hola, soy Fix, tu asistente. Cuéntame qué problema tienes, con tus palabras.</p></div><div class="chat-chips">${quickPrompts.map(prompt => `<button class="chat-chip" type="button" data-prompt="${escapeHTML(prompt)}">${escapeHTML(prompt)}</button>`).join('')}</div></div>`;
+    return `<div class="chat-welcome"><div class="chat-welcome-intro"><img src="./icons/fix-hello.jpg" alt="Fix, tu compañero de soporte" class="welcome-mascot"><div class="welcome-copy"><p>Hola, soy Fix. Vamos a revisarlo juntos.</p><h3>Para empezar, ¿qué equipo tiene el problema?</h3><span>Elige una opción o escríbeme con tus palabras.</span></div></div><div class="chat-chips chat-start-choices">${startChoices.map(choice => `<button class="chat-chip" type="button" data-start-category="${choice.category}" data-start-label="${escapeHTML(choice.label)}">${escapeHTML(choice.label)}</button>`).join('')}</div></div>`;
   }
 
   // Cambia la expresión de Fix según la respuesta para dar contexto visual.
@@ -194,7 +203,7 @@ export function setupAssistant() {
     return null;
   }
 
-  async function send(text, categoryId = null) {
+  async function send(text, categoryId = null, startCategory = false) {
     const cleanText = String(text).trim().slice(0, 500);
     if (!cleanText || isTyping) return;
     const previousHistory = messages.slice(-8).map(message => ({ role: message.role, text: message.text }));
@@ -202,7 +211,7 @@ export function setupAssistant() {
     await new Promise(resolve => setTimeout(resolve, 260));
 
     const followed = guidedReply(cleanText);
-    const localReply = followed || getBotResponse(cleanText, categoryId ? { categoryId } : {});
+    const localReply = followed || getBotResponse(cleanText, categoryId ? { categoryId, startCategory } : {});
     if (localReply.type === 'safety') activeSafety = true;
     if (localReply.type === 'emergency') activeSafety = false;
     if (localReply.guide) {
@@ -217,7 +226,7 @@ export function setupAssistant() {
     const relatedGuides = matchedSolutions.map(solution => ({ title: solution.titulo, symptoms: solution.sintomas, steps: solution.pasos, sources: solution.fuentes || [] }));
     if (context) context.relatedGuides = relatedGuides;
     else if (relatedGuides.length) context = { title: relatedGuides[0].title, symptoms: relatedGuides[0].symptoms, steps: relatedGuides[0].steps, system, relatedGuides };
-    if (!followed && aiEnabled && !['greeting','thanks','out-of-scope','emergency','safety','simplify'].includes(localReply.type)) {
+    if (!followed && !startCategory && aiEnabled && !['greeting','thanks','out-of-scope','emergency','safety','simplify'].includes(localReply.type)) {
       try {
         const aiReply = await askAI({ message: cleanText, context, history: previousHistory });
         if (aiReply) replyText = aiReply;
@@ -233,6 +242,8 @@ export function setupAssistant() {
     if (event.target.closest('[data-clear-chat]')) { messages = []; activeGuide = null; activeSafety = false; clearConversationHistory(); renderMessages(); input.focus(); return; }
     const prompt = event.target.closest('[data-prompt]');
     if (prompt) { send(prompt.dataset.prompt); return; }
+    const startChoice = event.target.closest('[data-start-category]');
+    if (startChoice) { send(startChoice.dataset.startLabel, startChoice.dataset.startCategory, true); return; }
     const reply = event.target.closest('[data-reply]');
     if (reply) { send(reply.dataset.reply); return; }
     if (event.target.closest('[data-simplify]')) { send('No entiendo'); return; }

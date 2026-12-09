@@ -89,6 +89,11 @@
 .brand-logo, .assistant-mark { background: transparent; }
 .chat-welcome-intro { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .chat-welcome-intro > p { flex: 1; min-width: 0; margin: 0; padding: 13px 14px; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; background: var(--surface); line-height: 1.5; }
+.welcome-copy { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; background: var(--surface); }
+.welcome-copy p { margin: 0 0 6px; line-height: 1.45; }
+.welcome-copy h3 { margin: 0 0 5px; font-size: 1rem; line-height: 1.4; }
+.welcome-copy span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.chat-start-choices { padding-left: 4px; }
 .welcome-mascot { flex: 0 0 92px; width: 92px; height: 100px; object-fit: contain; }
 .assistant-message-row { display: flex; align-items: flex-end; gap: 7px; width: 100%; min-width: 0; }
 .assistant-mascot { display: block; flex: 0 0 52px; width: 52px; height: 58px; object-fit: contain; border-radius: 12px; }
