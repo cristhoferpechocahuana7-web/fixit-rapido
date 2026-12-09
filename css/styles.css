@@ -4,5 +4,5 @@
 body{min-width:0}
 
 /* Paleta FixIT tomada de la referencia de color. */
-:root{color-scheme:light;--bg:#E3E8F8;--surface:#F5F6FB;--surface-2:#C0C5CD;--text:#203562;--muted:#53617F;--line:#C0C5CD;--brand:#3E588F;--brand-strong:#203562;--accent:#3E588F;--shadow:0 8px 26px #20356218}
+:root{color-scheme:light;--bg:#FFFFFF;--surface:#E3E8F8;--surface-2:#C0C5CD;--text:#203562;--muted:#53617F;--line:#C0C5CD;--brand:#3E588F;--brand-strong:#203562;--accent:#3E588F;--shadow:0 8px 26px #20356218}
 
