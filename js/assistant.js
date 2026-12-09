@@ -26,7 +26,7 @@ export function setupAssistant() {
   document.body.insertAdjacentHTML('beforeend', `
     <button class="assistant-fab" type="button" aria-label="Abrir Asistente Fix" aria-expanded="false">${icon('chat')}<span>Asistente Fix</span></button>
     <section class="assistant-panel" role="dialog" aria-modal="true" aria-labelledby="assistant-title" aria-hidden="true" hidden>
-      <header class="assistant-header"><div class="assistant-heading"><img class="assistant-mark" src="./icons/logo.png" alt=""><div><h2 id="assistant-title">Asistente Fix</h2><p>Vamos paso a paso</p></div></div><div class="assistant-header-actions"><button type="button" class="assistant-icon-button" data-close-chat aria-label="Cerrar asistente">${icon('close')}</button></div></header>
+      <header class="assistant-header"><div class="assistant-heading"><img class="assistant-mark" src="./icons/fix-hello.jpg" alt=""><div><h2 id="assistant-title">Asistente Fix</h2><p>Vamos paso a paso</p></div></div><div class="assistant-header-actions"><button type="button" class="assistant-icon-button" data-close-chat aria-label="Cerrar asistente">${icon('close')}</button></div></header>
       <nav class="assistant-tools" aria-label="Opciones de lectura"><button type="button" data-font="down" aria-label="Disminuir letra">A−</button><button type="button" data-font="up" aria-label="Aumentar letra">A+</button><button type="button" data-simplify>No entiendo</button><button type="button" data-clear-chat>Empezar de nuevo</button></nav>
       <div class="assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <form class="assistant-form"><label class="sr-only" for="assistant-input">Escribe tu problema técnico</label><input id="assistant-input" name="message" maxlength="500" autocomplete="off" placeholder="Cuéntame qué ocurre…" required><button type="submit" class="assistant-send" aria-label="Enviar mensaje">${icon('send')}</button></form>
@@ -70,7 +70,23 @@ export function setupAssistant() {
   }
 
   function welcomeMarkup() {
-    return `<div class="chat-welcome"><p>Hola, soy tu asistente. Cuéntame qué problema tienes, con tus palabras.</p><div class="chat-chips">${quickPrompts.map(prompt => `<button class="chat-chip" type="button" data-prompt="${escapeHTML(prompt)}">${escapeHTML(prompt)}</button>`).join('')}</div></div>`;
+    return `<div class="chat-welcome"><div class="chat-welcome-intro"><img src="./icons/fix-hello.jpg" alt="Fix, tu compañero de soporte" class="welcome-mascot"><p>Hola, soy Fix, tu asistente. Cuéntame qué problema tienes, con tus palabras.</p></div><div class="chat-chips">${quickPrompts.map(prompt => `<button class="chat-chip" type="button" data-prompt="${escapeHTML(prompt)}">${escapeHTML(prompt)}</button>`).join('')}</div></div>`;
+  }
+
+  // Cambia la expresión de Fix según la respuesta para dar contexto visual.
+  function mascotExpression(message) {
+    const type = message.flowType;
+    if (type === 'emergency' || type === 'safety') return 'fix-warning.jpg';
+    if (type === 'greeting') return 'fix-hello.jpg';
+    if (type === 'thanks') return 'fix-happy.jpg';
+    if (/bien hecho|se soluciono|resuelto|perfecto/i.test(message.text)) return 'fix-success.jpg';
+    if (type === 'guide') return 'fix-pointing.jpg';
+    if (message.progress) return 'fix-helpful.jpg';
+    if (type === 'simplify') return 'fix-thinking.jpg';
+    if (type === 'clarify' && /raro|rojo|desconocido/i.test(message.text)) return 'fix-surprised.jpg';
+    if (type === 'clarify' || type === 'out-of-scope') return 'fix-curious.jpg';
+    if (message.solutionIds?.length) return 'fix-working.jpg';
+    return 'fix-curious.jpg';
   }
 
   function solutionMarkup(id) {
@@ -88,12 +104,14 @@ export function setupAssistant() {
     const categoriesMarkup = message.categories?.length ? `<div class="chat-chips">${message.categories.map(id => { const category = categorias.find(item => item.id === id); return category ? `<button type="button" class="chat-chip" data-category-id="${category.id}">${escapeHTML(category.nombre)}</button>` : ''; }).join('')}</div>` : '';
     const choices = message.quickReplies?.length ? message.quickReplies : replyOptions;
     const replies = isLastAssistant ? `<div class="assistant-replies">${choices.map(reply => `<button type="button" class="assistant-reply" data-reply="${escapeHTML(reply)}">${escapeHTML(reply)}</button>`).join('')}</div><div class="assistant-message-tools"><button type="button" data-speak="${escapeHTML(message.text)}">${icon('speak')}<span>Leer respuesta</span></button></div>` : '';
-    return `<div class="chat-message ${message.role === 'user' ? 'from-user' : 'from-assistant'}"><span class="message-author">${message.role === 'user' ? 'Tú' : 'Asistente Fix'}</span><div class="message-bubble">${paragraphs}${progress}${solutions}${categoriesMarkup}${replies}</div></div>`;
+    const bubble = `<div class="message-bubble">${paragraphs}${progress}${solutions}${categoriesMarkup}${replies}</div>`;
+    const assistantMessage = `<img class="assistant-mascot" src="./icons/${mascotExpression(message)}" alt="" loading="lazy">${bubble}`;
+    return `<div class="chat-message ${message.role === 'user' ? 'from-user' : 'from-assistant'}"><span class="message-author">${message.role === 'user' ? 'Tú' : 'Asistente Fix'}</span>${message.role === 'user' ? bubble : `<div class="assistant-message-row">${assistantMessage}</div>`}</div>`;
   }
 
   function renderMessages() {
     const lastAssistant = messages.findLastIndex ? messages.findLastIndex(message => message.role === 'assistant') : messages.map(message => message.role).lastIndexOf('assistant');
-    log.innerHTML = `${messages.length ? messages.map((message, index) => messageMarkup(message, index === lastAssistant)).join('') : welcomeMarkup()}${isTyping ? '<div class="typing-indicator" aria-label="Asistente Fix está escribiendo"><span></span><span></span><span></span><span class="typing-label">Asistente Fix está escribiendo</span></div>' : ''}`;
+    log.innerHTML = `${messages.length ? messages.map((message, index) => messageMarkup(message, index === lastAssistant)).join('') : welcomeMarkup()}${isTyping ? '<div class="typing-indicator" aria-label="Fix está escribiendo"><img src="./icons/fix-tool.jpg" alt="" class="typing-mascot"><span></span><span></span><span></span><span class="typing-label">Fix está escribiendo</span></div>' : ''}`;
     log.scrollTop = log.scrollHeight;
   }
 

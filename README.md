@@ -4,6 +4,8 @@ PWA académica para la carrera APSTI del IESTPH. **FixIT** ofrece 20 guías brev
 
 Incluye **Asistente Fix**, un chat offline basado en reglas locales, sinónimos y keywords del catálogo. Recomienda hasta tres guías, ofrece preguntas de aclaración y conserva la conversación en el dispositivo. El chat usa frases sencillas, pasos cortos, letra ajustable, respuestas rápidas y lectura en voz alta.
 
+El robot **Fix** es la mascota de soporte: sus ilustraciones se usan en la bienvenida, mientras escribe y en respuestas de saludo, guía, éxito, duda y advertencia. Las poses optimizadas están en `icons/fix-*.jpg` y el Service Worker las precarga para mostrarlas también sin conexión.
+
 ## Ejecutar localmente
 
 La paleta de FixIT usa azul niebla `#E3E8F8`, gris `#C0C5CD`, azul `#3E588F` y azul noche `#203562`. Los fondos permanecen claros incluso si el celular está en modo oscuro.
